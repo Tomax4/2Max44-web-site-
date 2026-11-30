@@ -1,37 +1,35 @@
-
+ 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2Max44 Artist Management</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#10131c;color:#f5f5f5}
-header{background:#191e2b;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-h1{font-size:23px;margin:0;color:#6db6ff}
-button,select,input{font:inherit}
-button{cursor:pointer;border:0;border-radius:8px;padding:10px 15px;background:#2878db;color:white}
-button.danger{background:#b83d4b}
-button.secondary{background:#343b4b}
-main{max-width:1100px;margin:auto;padding:20px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
-.stat,.panel,.artist{background:#1b2130;border:1px solid #30394c;border-radius:12px;padding:16px}
-.stat strong{display:block;font-size:26px;color:#6db6ff;margin-top:8px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-input,select{background:#10151f;color:white;border:1px solid #3a455a;border-radius:8px;padding:12px;width:100%;margin:5px 0}
-#search{flex:1;min-width:180px}
-#artists{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}
-.artist img{width:100%;height:190px;object-fit:cover;border-radius:8px;background:#30394c}
-.artist h3{margin:12px 0 5px}
-.artist p{color:#b9c3d4;overflow-wrap:anywhere}
-.links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.links a{color:#8bc5ff;text-decoration:none}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
+body{margin:0;background:#10131c;color:#f5f5f5;font-family:Arial,sans-serif}
+header{background:#1b2130;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:22px;color:#75baff;margin:0}
+main{max-width:1100px;margin:auto;padding:18px}
+button{border:0;border-radius:8px;padding:10px 14px;background:#2878db;color:white;cursor:pointer;font-size:15px}
+.secondary{background:#3a4355}
+.danger{background:#b83d4b}
+input,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #3a455a;border-radius:8px;background:#10151f;color:white;font:inherit}
+.stats,.toolbar,.actions,.links{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.stat,.panel,.artist{background:#1b2130;border:1px solid #30394c;border-radius:12px;padding:15px}
+.stat{flex:1;min-width:120px}
+.stat strong{display:block;color:#75baff;font-size:25px;margin-top:8px}
+.toolbar input{flex:1;min-width:180px}
+#artists{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.artist img{width:100%;height:210px;object-fit:cover;border-radius:9px;background:#30394c}
+.artist h3{margin:12px 0}
+a{color:#8bc5ff;text-decoration:none}
+.hidden{display:none!important}
+.back{margin-bottom:15px}
+.profile-photo{width:100%;max-height:400px;object-fit:cover;border-radius:12px}
+.track{padding:12px;background:#10151f;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}
 dialog{background:#1b2130;color:white;border:1px solid #46516a;border-radius:12px;width:min(95%,520px);max-height:90vh;overflow:auto}
 dialog::backdrop{background:#000b}
-dialog h2{margin-top:0}
-.form-actions{display:flex;gap:10px;margin-top:12px}
 footer{text-align:center;color:#8b96aa;padding:25px}
 </style>
 </head>
@@ -46,49 +44,59 @@ footer{text-align:center;color:#8b96aa;padding:25px}
 </header>
 
 <main>
-<section class="stats">
-<div class="stat"><span id="labelArtists">عدد الفنانين</span><strong id="total">0</strong></div>
-<div class="stat"><span id="labelSpotify">روابط Spotify</span><strong id="spotifyTotal">0</strong></div>
-<div class="stat"><span id="labelYoutube">روابط YouTube</span><strong id="youtubeTotal">0</strong></div>
-</section>
+<section id="home">
+<div class="stats">
+<div class="stat"><span id="artistsLabel">عدد الفنانين</span><strong id="total">0</strong></div>
+<div class="stat">Spotify<strong id="spotifyTotal">0</strong></div>
+<div class="stat">YouTube<strong id="youtubeTotal">0</strong></div>
+</div>
 
 <div class="toolbar">
 <input id="search" placeholder="ابحث عن فنان..." oninput="render()">
-<select id="sort" onchange="render()">
-<option value="new">الأحدث أولاً</option>
-<option value="name">الاسم</option>
-</select>
+</div>
+<section id="artists"></section>
+</section>
+
+<section id="profile" class="hidden">
+<button class="secondary back" onclick="showHome()">← <span id="backLabel">العودة</span></button>
+<div class="panel">
+<img id="profilePhoto" class="profile-photo hidden" alt="صورة الفنان">
+<h2 id="profileName"></h2>
+<p id="profileNotes"></p>
+<div class="links" id="profileLinks"></div>
+<div class="actions">
+<button onclick="editCurrent()">تعديل الفنان</button>
+<button class="danger" onclick="deleteCurrent()">حذف الفنان</button>
+</div>
 </div>
 
-<section id="artists"></section>
+<div class="panel" style="margin-top:15px">
+<h3 id="songsTitle">أغاني الفنان</h3>
+<div id="tracks"></div>
+<button onclick="addTrack()">+ إضافة أغنية</button>
+</div>
+</section>
 </main>
 
 <dialog id="artistDialog">
 <form id="artistForm">
 <h2 id="formTitle">إضافة فنان</h2>
 <input type="hidden" id="artistId">
-
-<label>اسم الفنان / Nom de l'artiste</label>
+<label>اسم الفنان / Nom</label>
 <input id="name" required>
-
-<label>الصورة / Photo (رابط الصورة)</label>
+<label>رابط الصورة / Photo URL</label>
 <input id="photo" type="url" placeholder="https://...">
-
+<label>نبذة عن الفنان / Biographie</label>
+<textarea id="notes" rows="3"></textarea>
 <label>Spotify</label>
-<input id="spotify" type="url" placeholder="https://open.spotify.com/...">
-
+<input id="spotify" type="url">
 <label>YouTube</label>
-<input id="youtube" type="url" placeholder="https://youtube.com/...">
-
+<input id="youtube" type="url">
 <label>Instagram</label>
-<input id="instagram" type="url" placeholder="https://instagram.com/...">
-
-<label>ملاحظات / Notes</label>
-<input id="notes">
-
-<div class="form-actions">
+<input id="instagram" type="url">
+<div class="actions">
 <button type="submit">حفظ / Enregistrer</button>
-<button type="button" class="secondary" onclick="closeForm()">إلغاء / Annuler</button>
+<button type="button" class="secondary" onclick="closeForm()">إلغاء</button>
 </div>
 </form>
 </dialog>
@@ -96,170 +104,144 @@ footer{text-align:center;color:#8b96aa;padding:25px}
 <footer>2Max44 Artist Management</footer>
 
 <script>
-const STORAGE_KEY = "2max44_artists_v1";
-let artists = [];
-let french = false;
+const KEY="2max44_artists_v2";
+let artists=[];
+let currentId=null;
+let french=false;
 
-try {
-  artists = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  if (!Array.isArray(artists)) artists = [];
-} catch {
-  artists = [];
+try{artists=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(artists))artists=[]}
+catch(e){artists=[]}
+
+const $=id=>document.getElementById(id);
+
+function save(){localStorage.setItem(KEY,JSON.stringify(artists))}
+function safeUrl(v){
+ try{let u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:""}
+ catch(e){return ""}
 }
-
-const $ = id => document.getElementById(id);
-
-function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(artists));
+function toggleLanguage(){
+ french=!french;
+ document.documentElement.lang=french?"fr":"ar";
+ document.documentElement.dir=french?"ltr":"rtl";
+ $("artistsLabel").textContent=french?"Artistes":"عدد الفنانين";
+ $("backLabel").textContent=french?"Retour":"العودة";
+ $("songsTitle").textContent=french?"Chansons":"أغاني الفنان";
+ $("search").placeholder=french?"Rechercher un artiste...":"ابحث عن فنان...";
+ render();
 }
-
-function toggleLanguage() {
-  french = !french;
-  document.documentElement.lang = french ? "fr" : "ar";
-  document.documentElement.dir = french ? "ltr" : "rtl";
-  $("labelArtists").textContent = french ? "Artistes" : "عدد الفنانين";
-  $("labelSpotify").textContent = french ? "Liens Spotify" : "روابط Spotify";
-  $("labelYoutube").textContent = french ? "Liens YouTube" : "روابط YouTube";
-  $("search").placeholder = french ? "Rechercher un artiste..." : "ابحث عن فنان...";
-  $("sort").options[0].text = french ? "Plus récents" : "الأحدث أولاً";
-  $("sort").options[1].text = french ? "Nom" : "الاسم";
-  render();
+function openForm(a=null){
+ $("artistForm").reset();
+ $("artistId").value=a?a.id:"";
+ $("formTitle").textContent=a?(french?"Modifier l'artiste":"تعديل الفنان"):(french?"Ajouter un artiste":"إضافة فنان");
+ ["name","photo","notes","spotify","youtube","instagram"].forEach(k=>$(k).value=a?(a[k]||""):"");
+ $("artistDialog").showModal();
 }
+function closeForm(){$("artistDialog").close()}
 
-function safeUrl(value) {
-  try {
-    const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) ? url.href : "";
-  } catch {
-    return "";
-  }
-}
-
-function openForm(artist = null) {
-  $("artistForm").reset();
-  $("artistId").value = artist ? artist.id : "";
-  $("formTitle").textContent = artist
-    ? (french ? "Modifier l'artiste" : "تعديل الفنان")
-    : (french ? "Ajouter un artiste" : "إضافة فنان");
-
-  ["name","photo","spotify","youtube","instagram","notes"].forEach(key => {
-    $(key).value = artist ? (artist[key] || "") : "";
-  });
-
-  $("artistDialog").showModal();
-}
-
-function closeForm() {
-  $("artistDialog").close();
-}
-
-$("artistForm").addEventListener("submit", event => {
-  event.preventDefault();
-
-  const id = $("artistId").value || String(Date.now());
-  const artist = {
-    id,
-    name: $("name").value.trim(),
-    photo: safeUrl($("photo").value),
-    spotify: safeUrl($("spotify").value),
-    youtube: safeUrl($("youtube").value),
-    instagram: safeUrl($("instagram").value),
-    notes: $("notes").value.trim(),
-    updated: Date.now()
-  };
-
-  const index = artists.findIndex(item => item.id === id);
-  if (index >= 0) {
-    artists[index] = artist;
-  } else {
-    artists.unshift(artist);
-  }
-
-  save();
-  closeForm();
-  render();
+$("artistForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const id=$("artistId").value||String(Date.now());
+ const a={
+  id,name:$("name").value.trim(),
+  photo:safeUrl($("photo").value),
+  notes:$("notes").value.trim(),
+  spotify:safeUrl($("spotify").value),
+  youtube:safeUrl($("youtube").value),
+  instagram:safeUrl($("instagram").value),
+  tracks:[]
+ };
+ const old=artists.find(x=>x.id===id);
+ if(old)a.tracks=old.tracks||[];
+ const i=artists.findIndex(x=>x.id===id);
+ if(i>=0)artists[i]=a;else artists.unshift(a);
+ save();closeForm();render();
+ if(currentId===id)showProfile(id);
 });
 
-function removeArtist(id) {
-  if (!confirm(french ? "Supprimer cet artiste ?" : "هل تريد حذف هذا الفنان؟")) return;
-  artists = artists.filter(item => item.id !== id);
-  save();
-  render();
+function render(){
+ $("total").textContent=artists.length;
+ $("spotifyTotal").textContent=artists.filter(a=>a.spotify).length;
+ $("youtubeTotal").textContent=artists.filter(a=>a.youtube).length;
+ const q=$("search").value.toLowerCase();
+ $("artists").innerHTML="";
+ const list=artists.filter(a=>a.name.toLowerCase().includes(q));
+ if(!list.length){
+  $("artists").textContent=french?"Aucun artiste.":"لا يوجد فنانون. أضف أول فنان.";
+  return;
+ }
+ list.forEach(a=>{
+  const card=document.createElement("article");
+  card.className="artist";
+  if(a.photo){
+   const img=document.createElement("img");img.src=a.photo;img.alt=a.name;
+   img.onerror=()=>img.style.display="none";card.appendChild(img);
+  }
+  const h=document.createElement("h3");h.textContent=a.name;card.appendChild(h);
+  const p=document.createElement("p");p.textContent=a.notes||"";card.appendChild(p);
+  const b=document.createElement("button");
+  b.textContent=french?"Voir le profil":"عرض الملف الشخصي";
+  b.onclick=()=>showProfile(a.id);card.appendChild(b);
+  $("artists").appendChild(card);
+ });
 }
 
-function render() {
-  const query = $("search").value.trim().toLowerCase();
-  let list = artists.filter(item => item.name.toLowerCase().includes(query));
-
-  if ($("sort").value === "name") {
-    list.sort((a,b) => a.name.localeCompare(b.name));
-  }
-
-  $("total").textContent = artists.length;
-  $("spotifyTotal").textContent = artists.filter(a => a.spotify).length;
-  $("youtubeTotal").textContent = artists.filter(a => a.youtube).length;
-
-  $("artists").innerHTML = "";
-
-  if (!list.length) {
-    $("artists").innerHTML = `<div class="panel">${french ? "Aucun artiste trouvé." : "لا يوجد فنانون. أضف أول فنان من الزر أعلاه."}</div>`;
-    return;
-  }
-
-  list.forEach(artist => {
-    const card = document.createElement("article");
-    card.className = "artist";
-
-    const img = document.createElement("img");
-    img.alt = artist.name;
-    img.src = artist.photo || "";
-    img.onerror = () => {
-      img.style.display = "none";
-    };
-    card.appendChild(img);
-
-    const title = document.createElement("h3");
-    title.textContent = artist.name;
-    card.appendChild(title);
-
-    const notes = document.createElement("p");
-    notes.textContent = artist.notes || "";
-    card.appendChild(notes);
-
-    const links = document.createElement("div");
-    links.className = "links";
-
-    [["Spotify",artist.spotify],["YouTube",artist.youtube],["Instagram",artist.instagram]]
-      .forEach(([label,url]) => {
-        if (!url) return;
-        const link = document.createElement("a");
-        link.href = url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = label;
-        links.appendChild(link);
-      });
-
-    card.appendChild(links);
-
-    const actions = document.createElement("div");
-    actions.className = "actions";
-
-    const edit = document.createElement("button");
-    edit.textContent = french ? "Modifier" : "تعديل";
-    edit.onclick = () => openForm(artist);
-
-    const remove = document.createElement("button");
-    remove.className = "danger";
-    remove.textContent = french ? "Supprimer" : "حذف";
-    remove.onclick = () => removeArtist(artist.id);
-
-    actions.append(edit,remove);
-    card.appendChild(actions);
-    $("artists").appendChild(card);
-  });
+function showHome(){
+ $("home").classList.remove("hidden");
+ $("profile").classList.add("hidden");
+ currentId=null;
 }
+function showProfile(id){
+ const a=artists.find(x=>x.id===id);if(!a)return;
+ currentId=id;
+ $("home").classList.add("hidden");
+ $("profile").classList.remove("hidden");
+ $("profileName").textContent=a.name;
+ $("profileNotes").textContent=a.notes||"";
+ const photo=$("profilePhoto");
+ if(a.photo){photo.src=a.photo;photo.classList.remove("hidden")}
+ else photo.classList.add("hidden");
 
+ $("profileLinks").innerHTML="";
+ [["Spotify",a.spotify],["YouTube",a.youtube],["Instagram",a.instagram]].forEach(([label,url])=>{
+  if(!url)return;
+  const link=document.createElement("a");link.href=url;link.target="_blank";
+  link.rel="noopener noreferrer";link.textContent=label;
+  $("profileLinks").appendChild(link);
+ });
+ renderTracks(a);
+}
+function editCurrent(){const a=artists.find(x=>x.id===currentId);if(a)openForm(a)}
+function deleteCurrent(){
+ if(!confirm(french?"Supprimer cet artiste ?":"هل تريد حذف هذا الفنان؟"))return;
+ artists=artists.filter(a=>a.id!==currentId);save();showHome();render();
+}
+function renderTracks(a){
+ $("tracks").innerHTML="";
+ (a.tracks||[]).forEach((t,i)=>{
+  const div=document.createElement("div");div.className="track";
+  const name=document.createElement("strong");name.textContent=t.name;
+  div.appendChild(name);
+  if(t.url){
+   const br=document.createElement("br");div.appendChild(br);
+   const link=document.createElement("a");link.href=t.url;link.target="_blank";
+   link.rel="noopener noreferrer";link.textContent=french?"Écouter":"استماع";
+   div.appendChild(link);
+  }
+  const del=document.createElement("button");del.className="danger";
+  del.textContent=french?"Supprimer":"حذف";
+  del.onclick=()=>{a.tracks.splice(i,1);save();renderTracks(a)};
+  div.appendChild(del);$("tracks").appendChild(div);
+ });
+}
+function addTrack(){
+ const a=artists.find(x=>x.id===currentId);if(!a)return;
+ const name=prompt(french?"Nom de la chanson":"اسم الأغنية");
+ if(!name||!name.trim())return;
+ const url=prompt(french?"Lien de la chanson (facultatif)":"رابط الأغنية (اختياري)")||"";
+ a.tracks=a.tracks||[];
+ a.tracks.push({name:name.trim(),url:safeUrl(url)});
+ save();renderTracks(a);
+}
 render();
 </script>
 </body>
